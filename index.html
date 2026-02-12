@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>San Valentín</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8e8e2; /* Beige suave del video */
+            --text-color: #4a4a4a;
+            --accent-color: #d32f2f;
+            --trunk-color: #6d4c41;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- PANTALLA DE INICIO --- */
+        #intro-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s ease-out;
+        }
+
+        .intro-heart-btn {
+            font-size: 4rem;
+            color: #c2185b;
+            cursor: pointer;
+            animation: pulse 1.5s infinite ease-in-out;
+            transition: transform 0.2s;
+        }
+        
+        .intro-heart-btn:hover { transform: scale(1.1); }
+
+        .intro-text {
+            margin-top: 20px;
+            font-size: 1.5rem;
+            color: #c2185b;
+            font-weight: 700;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        #main-container {
+            display: none; /* Se muestra al iniciar */
+            width: 90%;
+            max-width: 1100px;
+            height: 90vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Diseño de dos columnas */
+        .content-wrapper {
+            display: flex;
+            height: 100%;
+            align-items: center;
+        }
+
+        /* COLUMNA IZQUIERDA: TEXTO */
+        .left-panel {
+            flex: 1;
+            padding-right: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            opacity: 0; /* Empieza invisible */
+            transition: opacity 2s ease-in;
+        }
+
+        #message-box {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-color);
+            min-height: 120px;
+            white-space: pre-wrap;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: var(--text-color);
+            animation: blink .7s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        #timer-box {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(0,0,0,0.1);
+        }
+
+        .timer-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        #timer-counter {
+            font-family: 'Montserrat', sans-serif; /* El video usa una fuente sans-serif bold para los números */
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #c2185b;
+        }
+
+        /* COLUMNA DERECHA: ÁRBOL */
+        .right-panel {
+            flex: 1.2;
+            height: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            padding-bottom: 50px; /* Espacio desde abajo */
+        }
+
+        /* El tronco */
+        .tree-trunk {
+            position: absolute;
+            bottom: 0;
+            width: 16px;
+            height: 0; /* Crece */
+            background: linear-gradient(to right, #4a3121, #6d4c41, #4a3121);
+            border-radius: 4px;
+            transition: height 2.5s cubic-bezier(0.25, 1, 0.5, 1); /* Efecto de crecimiento suave */
+            box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+        }
+
+        /* Contenedor de las hojas (la copa) */
+        .tree-crown {
+            position: absolute;
+            bottom: 280px; /* Justo encima del tronco final */
+            width: 0; height: 0;
+        }
+
+        /* Las hojas (corazones) */
+        .heart-leaf {
+            position: absolute;
+            /* Usamos emoji, pero le damos un estilo más plano para que parezca una ilustración */
+            color: #e91e63;
+            font-size: 0; /* Empiezan invisibles */
+            transform-origin: center center;
+            transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efecto "POP" elástico */
+            text-shadow: 1px 1px 2px rgba(150, 50, 50, 0.3);
+            user-select: none;
+        }
+
+        /* CORAZONES CAYENDO (FONDO) */
+        .bg-heart {
+            position: absolute;
+            top: -50px;
+            font-size: 20px;
+            opacity: 0.6;
+            z-index: 1;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* RESPONSIVE (Móvil) */
+        @media (max-width: 768px) {
+            .content-wrapper { flex-direction: column-reverse; }
+            .right-panel { flex: 1; width: 100%; height: 50%; padding-bottom: 20px; align-items: flex-end; }
+            .tree-crown { bottom: 200px; /* Ajuste para móvil */ }
+            .left-panel { flex: 1; width: 100%; padding-right: 0; text-align: center; justify-content: flex-start; padding-top: 20px;}
+            #timer-counter { font-size: 1.4rem; }
+            #message-box { font-size: 1rem; min-height: 100px;}
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen" onclick="beginExperience()">
+        <div class="intro-heart-btn">❤️</div>
+        <div class="intro-text">San Valentín</div>
+        <p style="margin-top: 10px; opacity: 0.7;">(Toca la pantalla)</p>
+    </div>
+
+    <div id="main-container">
+        <div class="content-wrapper">
+            <div class="left-panel" id="text-panel">
+                <div style="font-weight: 700; margin-bottom: 10px;">Para el amor de mi vida:</div>
+                <div id="message-box"><span id="typed-text"></span><span class="typing-cursor">|</span></div>
+                
+                <div id="timer-box">
+                    <span class="timer-label">Mi amor por ti comenzó hace...</span>
+                    <div id="timer-counter">Calculando...</div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="tree-crown" id="tree-crown"></div>
+                <div class="tree-trunk" id="trunk"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        //  CONFIGURACIÓN PERSONALIZABLE (¡EDITA AQUÍ!)
+        // ==========================================
+        // FECHA DE INICIO: Año, Mes (0 = Enero, 1 = Febrero...), Día, Hora, Minuto
+        const startDate = new Date(2025, 2, 6, 13, 40); // Ejemplo: 14 de Febrero 2023, 6:30 PM
+
+        const messageLines = [
+            "Si pudiera elegir un lugar seguro,",
+            "sería a tu lado.",
+            "\n", // Salto de línea vacío
+            "Cuanto más tiempo estoy contigo,",
+            "más te amo.",
+            "\n",
+            "¡Feliz San Valentín Cuchi! ❤️"
+        ];
+        // ==========================================
+
+
+        let hasStarted = false;
+
+        function beginExperience() {
+            if (hasStarted) return;
+            hasStarted = true;
+            
+            const intro = document.getElementById('intro-screen');
+            intro.style.opacity = '0';
+            
+            setTimeout(() => {
+                intro.style.display = 'none';
+                document.getElementById('main-container').style.display = 'block';
+                // Pequeña pausa antes de empezar la magia
+                setTimeout(startSequence, 500);
+            }, 800);
+        }
+
+        function startSequence() {
+            // 1. Crecer el tronco
+            const trunk = document.getElementById('trunk');
+            // Altura diferente para móvil vs PC
+            const trunkHeight = window.innerWidth < 768 ? "220px" : "300px";
+            trunk.style.height = trunkHeight;
+
+            // 2. Cuando el tronco casi termina de crecer, florecer y mostrar texto
+            setTimeout(() => {
+                bloomTree();
+                document.getElementById('text-panel').style.opacity = '1';
+                startTypewriter();
+                startTimer();
+                startBackgroundHearts();
+            }, 2000);
+        }
+
+        // --- LÓGICA DEL ÁRBOL (Matemáticas de Corazón) ---
+        function bloomTree() {
+            const crown = document.getElementById('tree-crown');
+            const numLeaves = 220; // ¡Mucho más denso!
+            
+            // Paleta de colores del video (rojos, rosas fuertes, rosas claros)
+            const colors = ['#d50000', '#c51162', '#f50057', '#ff4081', '#ff80ab', '#b71c1c'];
+
+            for (let i = 0; i < numLeaves; i++) {
+                const leaf = document.createElement('div');
+                leaf.classList.add('heart-leaf');
+                leaf.innerHTML = '❤'; // Usamos el carácter corazón relleno
+                
+                // --- FÓRMULA MATEMÁTICA DEL CORAZÓN ---
+                // Usamos coordenadas polares modificadas para llenar una forma de corazón
+                const angle = Math.random() * Math.PI * 2; // Ángulo aleatorio alrededor
+                const radiusRaw = Math.random(); // Radio aleatorio (0 a 1)
+                const radius = Math.sqrt(radiusRaw); // Distribución más uniforme
+
+                // Esta es una fórmula aproximada para la forma de corazón
+                // x = 16sin^3(t)
+                // y = 13cos(t) - 5cos(2t) - 2cos(3t) - cos(4t)
+                
+                // Simplificación para distribuir puntos DENTRO de la forma:
+                const t = angle;
+                // Factor de escala (qué tan grande es el corazón)
+                const scale = window.innerWidth < 768 ? 8 : 12; 
+                
+                // Calculamos posición base en la forma del corazón
+                let x = scale * (16 * Math.pow(Math.sin(t), 3));
+                let y = -scale * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+
+                // Añadimos dispersión aleatoria para que no sea una línea perfecta
+                // Multiplicamos por el radio para llenar el interior
+                x = x * radius + (Math.random() - 0.5) * 15;
+                y = y * radius + (Math.random() - 0.5) * 15;
+
+                leaf.style.left = `${x}px`;
+                leaf.style.top = `${y - 50}px`; // Subir un poco el centro del corazón
+
+                // Color y rotación aleatoria
+                leaf.style.color = colors[Math.floor(Math.random() * colors.length)];
+                const randomRotation = (Math.random() - 0.5) * 60; // Rotación sutil
+                leaf.style.transform = `rotate(${randomRotation}deg)`;
+                 // Variación de tamaño
+                 const finalSize = 14 + Math.random() * 24;
+
+                crown.appendChild(leaf);
+
+                // Animación secuencial (bloom effect)
+                // Cuanto más lejos del centro, más tarde aparece
+                const distFromCenter = Math.sqrt(x*x + y*y);
+                const delay = distFromCenter * 3 + Math.random() * 300;
+
+                setTimeout(() => {
+                    leaf.style.fontSize = `${finalSize}px`;
+                    // Un pequeño reseteo de la rotación al aparecer para el efecto "pop"
+                    leaf.style.transform = `rotate(${randomRotation}deg) scale(1)`;
+                }, delay);
+            }
+        }
+
+        // --- MÁQUINA DE ESCRIBIR ---
+        let lineIdx = 0;
+        let charIdx = 0;
+        const typedTextSpan = document.getElementById('typed-text');
+        const cursorSpan = document.querySelector('.typing-cursor');
+
+        function startTypewriter() {
+            if (lineIdx < messageLines.length) {
+                const currentLine = messageLines[lineIdx];
+                if (currentLine === "\n") {
+                    typedTextSpan.innerHTML += "<br>";
+                    lineIdx++;
+                    charIdx = 0;
+                    setTimeout(startTypewriter, 100);
+                } else if (charIdx < currentLine.length) {
+                    typedTextSpan.innerHTML += currentLine.charAt(charIdx);
+                    charIdx++;
+                    setTimeout(startTypewriter, 50); // Velocidad de escritura
+                } else {
+                    typedTextSpan.innerHTML += "<br>";
+                    lineIdx++;
+                    charIdx = 0;
+                    setTimeout(startTypewriter, 400); // Pausa entre líneas
+                }
+            } else {
+                cursorSpan.style.display = 'none'; // Ocultar cursor al final
+            }
+        }
+
+        // --- CONTADOR ---
+        function startTimer() {
+            const counterDiv = document.getElementById('timer-counter');
+            
+            setInterval(() => {
+                const now = new Date();
+                const diff = now - startDate;
+
+                if (diff < 0) {
+                    counterDiv.innerText = "Próximamente...";
+                    return;
+                }
+
+                // Cálculo preciso de días, horas, minutos, segundos
+                let seconds = Math.floor(diff / 1000);
+                let minutes = Math.floor(seconds / 60);
+                let hours = Math.floor(minutes / 60);
+                const days = Math.floor(hours / 24);
+
+                hours %= 24;
+                minutes %= 60;
+                seconds %= 60;
+
+                // Formatear con ceros a la izquierda si es necesario (08 minutos en vez de 8)
+                const hStr = hours.toString().padStart(2, '0');
+                const mStr = minutes.toString().padStart(2, '0');
+                const sStr = seconds.toString().padStart(2, '0');
+
+                counterDiv.innerHTML = `
+                    ${days} días ${hStr} horas ${mStr} minutos ${sStr} segundos
+                `;
+            }, 1000);
+        }
+
+        // --- CORAZONES DE FONDO ---
+        function startBackgroundHearts() {
+            const container = document.getElementById('main-container');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('bg-heart');
+                heart.innerHTML = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                // Tamaños variados
+                const size = Math.random() * 15 + 10;
+                heart.style.fontSize = `${size}px`;
+                // Velocidades variadas
+                heart.style.animationDuration = (Math.random() * 4 + 3) + 's';
+                // Colores rojizos/rosados suaves
+                const colors = ['#ffcdd2', '#e57373', '#f06292'];
+                heart.style.color = colors[Math.floor(Math.random() * colors.length)];
+                
+                container.appendChild(heart);
+
+                // Limpieza
+                setTimeout(() => { heart.remove(); }, 7000);
+            }, 600); // Un corazón cada 600ms
+        }
+
+    </script>
+</body>
+</html>
